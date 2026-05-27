@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIADH & Hyponatremia — Interactive Learning</title>
+<style>
+  :root {
+    --blue: #2563eb; --blue-light: #dbeafe; --blue-dark: #1e40af;
+    --red: #dc2626; --red-light: #fee2e2;
+    --green: #16a34a; --green-light: #dcfce7;
+    --orange: #ea580c; --orange-light: #ffedd5;
+    --purple: #7c3aed; --purple-light: #ede9fe;
+    --gray: #64748b; --gray-light: #f1f5f9; --gray-dark: #1e293b;
+    --yellow: #ca8a04; --yellow-light: #fef9c3;
+    --bg: #0f172a; --card: #1e293b; --card2: #334155;
+    --text: #e2e8f0; --text-muted: #94a3b8; --border: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header { background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%); border-bottom: 2px solid var(--blue); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
+  header h1 { font-size: 1.4rem; color: #93c5fd; font-weight: 700; }
+  header p { font-size: 0.8rem; color: var(--text-muted); }
+  .badge { background: var(--blue); color: white; font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .main { display: grid; grid-template-columns: 340px 1fr; gap: 1rem; padding: 1rem; max-width: 1600px; margin: 0 auto; }
+
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+  .panel-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.75rem; }
+
+  /* Patient Card */
+  .patient-card { border: 2px solid #334155; border-radius: 10px; padding: 0.75rem; margin-bottom: 0.75rem; background: #0f172a; }
+  .patient-name { font-weight: 700; font-size: 1rem; }
+  .patient-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.1rem; }
+  .scenario-box { background: #1e293b; border-left: 3px solid var(--blue); border-radius: 6px; padding: 0.6rem 0.8rem; font-size: 0.78rem; line-height: 1.5; color: #cbd5e1; margin-bottom: 0.75rem; }
+
+  /* Labs */
+  .labs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .lab-item { background: #0f172a; border-radius: 8px; padding: 0.5rem 0.6rem; border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .lab-item.abnormal-low { border-color: #ef4444; }
+  .lab-item.abnormal-high { border-color: #f97316; }
+  .lab-item.normal { border-color: #22c55e; }
+  .lab-name { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+  .lab-val { font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+  .lab-val.low { color: #60a5fa; }
+  .lab-val.high { color: #fb923c; }
+  .lab-val.ok { color: #4ade80; }
+  .lab-unit { font-size: 0.65rem; color: var(--text-muted); }
+  .lab-range { font-size: 0.6rem; color: var(--text-muted); margin-top: 0.1rem; }
+  .lab-arrow { position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%); font-size: 1rem; }
+
+  /* ADH meter */
+  .adh-meter { margin-bottom: 0.75rem; }
+  .meter-bar { height: 18px; background: #0f172a; border-radius: 9px; overflow: hidden; border: 1px solid var(--border); position: relative; }
+  .meter-fill { height: 100%; border-radius: 9px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1), background 0.8s; }
+  .meter-labels { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+  /* Treatments */
+  .treatment-section { margin-bottom: 0.75rem; }
+  .treatment-btn { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid var(--border); background: #0f172a; color: var(--text); border-radius: 8px; cursor: pointer; font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; transition: all 0.15s; text-align: left; }
+  .treatment-btn:hover { border-color: var(--blue); background: #1e3a5f; }
+  .treatment-btn.active { border-color: var(--blue); background: #1e3a5f; color: #93c5fd; }
+  .treatment-btn.danger { border-color: #7f1d1d; }
+  .treatment-btn.danger:hover { border-color: #ef4444; background: #450a0a; }
+  .treatment-btn.danger.active { border-color: #ef4444; background: #450a0a; color: #fca5a5; }
+  .btn-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+  .btn-desc { font-size: 0.65rem; color: var(--text-muted); font-weight: 400; }
+
+  /* Reset */
+  .reset-btn { width: 100%; padding: 0.5rem; background: transparent; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 8px; cursor: pointer; font-size: 0.75rem; transition: all 0.15s; }
+  .reset-btn:hover { color: var(--text); border-color: var(--text-muted); }
+
+  /* Right side */
+  .right-col { display: grid; grid-template-rows: auto auto 1fr; gap: 1rem; }
+
+  /* Kidney diagram */
+  .kidney-panel { }
+  .kidney-diagram { display: flex; align-items: flex-start; gap: 1.5rem; }
+  .tubule-container { flex: 1; }
+  .tubule-svg-wrap { position: relative; }
+  .explanation-box { flex: 1; }
+  .explain-card { background: #0f172a; border-radius: 8px; padding: 0.75rem; border-left: 3px solid var(--blue); font-size: 0.78rem; line-height: 1.6; color: #cbd5e1; min-height: 120px; }
+  .explain-card h4 { color: #93c5fd; font-size: 0.8rem; margin-bottom: 0.4rem; }
+
+  /* Charts */
+  .charts-panel { }
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; }
+  canvas { width: 100% !important; }
+
+  /* Timeline events */
+  .timeline-panel { overflow: hidden; }
+  .event-log { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.3rem; }
+  .event-item { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.72rem; }
+  .event-time { color: var(--text-muted); flex-shrink: 0; font-family: monospace; }
+  .event-text { color: #cbd5e1; }
+  .event-text .highlight { color: #60a5fa; font-weight: 600; }
+  .event-text .warn { color: #fb923c; font-weight: 600; }
+  .event-text .good { color: #4ade80; font-weight: 600; }
+
+  /* Step controls */
+  .step-bar { display: flex; align-items: center; gap: 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 1rem; margin-bottom: 1rem; }
+  .step-btn { padding: 0.4rem 1rem; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: var(--text); cursor: pointer; font-size: 0.78rem; font-weight: 600; transition: all 0.15s; }
+  .step-btn:hover { border-color: var(--blue); color: #93c5fd; }
+  .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-indicator { display: flex; gap: 0.4rem; flex: 1; justify-content: center; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: all 0.3s; cursor: pointer; }
+  .step-dot.active { background: var(--blue); transform: scale(1.3); }
+  .step-dot.done { background: #22c55e; }
+  .step-label { font-size: 0.72rem; color: var(--text-muted); }
+
+  /* Tooltip */
+  .tooltip { position: relative; cursor: help; border-bottom: 1px dashed var(--text-muted); }
+  .tooltip:hover::after { content: attr(data-tip); position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%); background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.7rem; color: var(--text); white-space: nowrap; z-index: 100; pointer-events: none; }
+
+  /* Osm comparison visual */
+  .osm-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem; }
+  .osm-bar-wrap { background: #0f172a; border-radius: 8px; padding: 0.5rem; border: 1px solid var(--border); }
+  .osm-bar-label { font-size: 0.65rem; color: var(--text-muted); margin-bottom: 0.3rem; font-weight: 600; text-transform: uppercase; }
+  .osm-bar-outer { height: 12px; background: #334155; border-radius: 6px; overflow: hidden; }
+  .osm-bar-inner { height: 100%; border-radius: 6px; transition: width 0.8s; }
+  .osm-val { font-size: 0.9rem; font-weight: 700; margin-top: 0.2rem; }
+
+  /* Water balance visual */
+  .balance-visual { display: flex; gap: 0.3rem; align-items: flex-end; height: 60px; margin-top: 0.3rem; }
+  .balance-col { flex: 1; border-radius: 4px 4px 0 0; transition: height 0.8s; min-height: 4px; display: flex; align-items: flex-end; justify-content: center; font-size: 0.6rem; color: white; font-weight: 700; padding-bottom: 2px; }
+
+  /* Aquaporin animation */
+  .aqp-container { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+  .tubule-cell { background: #1e3a5f; border: 2px solid #2563eb; border-radius: 6px; width: 40px; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .aqp-channel { width: 6px; height: 20px; background: #60a5fa; border-radius: 3px; transition: opacity 0.5s, background 0.5s; }
+  .aqp-channel.open { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+  .aqp-channel.closed { background: #334155; }
+  .water-drop { font-size: 0.6rem; position: absolute; animation: dropFall 1.5s infinite; }
+  @keyframes dropFall { 0% { top: -5px; opacity: 1; } 100% { top: 65px; opacity: 0; } }
+  .lumen-label { font-size: 0.55rem; color: var(--text-muted); text-align: center; }
+  .interstitium-label { font-size: 0.55rem; color: var(--text-muted); text-align: center; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Alert banner */
+  .alert-banner { display: none; background: #450a0a; border: 1px solid #ef4444; border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.75rem; color: #fca5a5; margin-bottom: 0.5rem; }
+  .alert-banner.show { display: block; }
+
+  /* Quiz popup */
+  .quiz-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; }
+  .quiz-overlay.show { display: flex; }
+  .quiz-card { background: var(--card); border: 2px solid var(--blue); border-radius: 16px; padding: 1.5rem; max-width: 480px; width: 90%; }
+  .quiz-q { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; line-height: 1.5; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 0.5rem; }
+  .quiz-opt { padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 0.82rem; transition: all 0.15s; background: #0f172a; }
+  .quiz-opt:hover { border-color: var(--blue); background: #1e3a5f; }
+  .quiz-opt.correct { border-color: #22c55e; background: #052e16; color: #4ade80; }
+  .quiz-opt.wrong { border-color: #ef4444; background: #450a0a; color: #fca5a5; }
+  .quiz-explain { margin-top: 0.75rem; padding: 0.6rem; background: #0f172a; border-radius: 8px; font-size: 0.75rem; color: #cbd5e1; line-height: 1.5; display: none; }
+  .quiz-close { margin-top: 0.75rem; padding: 0.4rem 1rem; background: var(--blue); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 600; display: none; }
+
+  @media (max-width: 1100px) {
+    .main { grid-template-columns: 1fr; }
+    .charts-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🧪 SIADH & Hyponatremia</h1>
+    <p>Interactive Physiology Simulator</p>
+  </div>
+  <span class="badge">Year 1 Med</span>
+</header>
+
+<!-- Quiz Overlay -->
+<div class="quiz-overlay" id="quizOverlay">
+  <div class="quiz-card">
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="quiz-opts" id="quizOpts"></div>
+    <div class="quiz-explain" id="quizExplain"></div>
+    <button class="quiz-close" id="quizClose" onclick="closeQuiz()">Continue →</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- LEFT PANEL -->
+  <div>
+    <!-- Patient -->
+    <div class="panel" style="margin-bottom:0.75rem">
+      <div class="panel-title">Patient</div>
+      <div class="patient-card">
+        <div class="patient-name">Sarah M., 42F</div>
+        <div class="patient-sub">Small cell lung cancer, admitted for fatigue & confusion</div>
+      </div>
+      <div class="scenario-box" id="scenarioText">
+        <strong>Presentation:</strong> Sarah presents with worsening fatigue, nausea, and mild confusion over 5 days. She has no edema, skin turgor is normal. BP 120/78. Serum sodium is critically low.
+      </div>
+
+      <div id="alertBanner" class="alert-banner">
+        ⚠️ <strong>Warning:</strong> <span id="alertText"></span>
+      </div>
+
+      <!-- Lab values -->
+      <div class="panel-title">Current Labs</div>
+      <div class="labs-grid">
+        <div class="lab-item" id="labSeNa">
+          <div class="lab-name">Serum Na⁺</div>
+          <div class="lab-val low" id="valSeNa">118</div>
+          <div class="lab-unit">mEq/L</div>
+          <div class="lab-range">Normal: 135–145</div>
+          <div class="lab-arrow" id="arrSeNa">↓</div>
+        </div>
+        <div class="lab-item" id="labSeOsm">
+          <div class="lab-name">Serum Osm</div>
+          <div class="lab-val low" id="valSeOsm">246</div>
+          <div class="lab-unit">mOsm/kg</div>
+          <div class="lab-range">Normal: 280–295</div>
+          <div class="lab-arrow" id="arrSeOsm">↓</div>
+        </div>
+        <div class="lab-item" id="labUrOsm">
+          <div class="lab-name">Urine Osm</div>
+          <div class="lab-val high" id="valUrOsm">680</div>
+          <div class="lab-unit">mOsm/kg</div>
+          <div class="lab-range">Expected if low serum: &lt;100</div>
+          <div class="lab-arrow" id="arrUrOsm">↑</div>
+        </div>
+        <div class="lab-item" id="labUrNa">
+          <div class="lab-name">Urine Na⁺</div>
+          <div class="lab-val high" id="valUrNa">65</div>
+          <div class="lab-unit">mEq/L</div>
+          <div class="lab-range">Expected if low vol: &lt;20</div>
+          <div class="lab-arrow" id="arrUrNa">↑</div>
+        </div>
+        <div class="lab-item" id="labADH">
+          <div class="lab-name">ADH Level</div>
+          <div class="lab-val high" id="valADH">ELEVATED</div>
+          <div class="lab-unit">inappropriately</div>
+          <div class="lab-range">Should be suppressed</div>
+        </div>
+        <div class="lab-item" id="labVol">
+          <div class="lab-name">Volume Status</div>
+          <div class="lab-val ok" id="valVol">EUVOLEMIC</div>
+          <div class="lab-unit">no edema/JVD</div>
+          <div class="lab-range">Normal volume</div>
+        </div>
+      </div>
+
+      <!-- ADH meter -->
+      <div class="adh-meter">
+        <div class="panel-title" style="margin-bottom:0.3rem">ADH Signal Strength</div>
+        <div class="meter-bar">
+          <div class="meter-fill" id="adhFill" style="width:90%; background: linear-gradient(90deg, #1d4ed8, #7c3aed);"></div>
+        </div>
+        <div class="meter-labels"><span>None</span><span>Normal</span><span>Max</span></div>
+      </div>
+
+      <!-- Osmolality comparison -->
+      <div style="margin-bottom:0.75rem">
+        <div class="panel-title">Osmolality Comparison</div>
+        <div class="osm-compare">
+          <div class="osm-bar-wrap">
+            <div class="osm-bar-label">Serum</div>
+            <div class="osm-bar-outer">
+              <div class="osm-bar-inner" id="osmSeBar" style="width:83%; background: #3b82f6;"></div>
+            </div>
+            <div class="osm-val" id="osmSeVal" style="color:#60a5fa">246</div>
+          </div>
+          <div class="osm-bar-wrap">
+            <div class="osm-bar-label">Urine</div>
+            <div class="osm-bar-outer">
+              <div class="osm-bar-inner" id="osmUrBar" style="width:68%; background: #f97316;"></div>
+            </div>
+            <div class="osm-val" id="osmUrVal" style="color:#fb923c">680</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Treatments -->
+    <div class="panel">
+      <div class="panel-title">Interventions</div>
+      <button class="treatment-btn danger" id="btnNS" onclick="applyTreatment('ns')">
+        <div class="btn-icon" style="background:#450a0a">💉</div>
+        <div>
+          <div>Normal Saline (0.9% NaCl)</div>
+          <div class="btn-desc">308 mOsm/L — try it and see what happens</div>
+        </div>
+      </button>
+      <button class="treatment-btn" id="btnRestrict" onclick="applyTreatment('restrict')">
+        <div class="btn-icon" style="background:#052e16">🚫</div>
+        <div>
+          <div>Fluid Restriction (&lt;800 mL/day)</div>
+          <div class="btn-desc">First-line treatment for SIADH</div>
+        </div>
+      </button>
+      <button class="treatment-btn" id="btnHTS" onclick="applyTreatment('hts')">
+        <div class="btn-icon" style="background:#1e3a5f">⬆️</div>
+        <div>
+          <div>3% Hypertonic Saline</div>
+          <div class="btn-desc">For severe/symptomatic hyponatremia</div>
+        </div>
+      </button>
+      <button class="treatment-btn" id="btnFuro" onclick="applyTreatment('furo')">
+        <div class="btn-icon" style="background:#3b0764">💊</div>
+        <div>
+          <div>Furosemide (Loop Diuretic)</div>
+          <div class="btn-desc">Dilutes urine, reduces urine osm</div>
+        </div>
+      </button>
+      <button class="treatment-btn" id="btnTolvaptan" onclick="applyTreatment('tolvaptan')">
+        <div class="btn-icon" style="background:#422006">🔬</div>
+        <div>
+          <div>Tolvaptan (V2 antagonist)</div>
+          <div class="btn-desc">Blocks ADH receptor on collecting duct</div>
+        </div>
+      </button>
+      <button class="treatment-btn" id="btnNone" onclick="applyTreatment('none')" style="margin-top:0.25rem">
+        <div class="btn-icon" style="background:#0f172a">⏸️</div>
+        <div>
+          <div>No Treatment (observe)</div>
+          <div class="btn-desc">Watch hyponatremia progress</div>
+        </div>
+      </button>
+      <button class="reset-btn" onclick="resetSim()">↺ Reset to Baseline</button>
+    </div>
+  </div>
+
+  <!-- RIGHT COL -->
+  <div class="right-col">
+    <!-- Step bar -->
+    <div class="step-bar">
+      <button class="step-btn" id="prevBtn" onclick="changeStep(-1)" disabled>← Back</button>
+      <div class="step-indicator" id="stepDots"></div>
+      <span class="step-label" id="stepLabel">Step 1 of 5</span>
+      <button class="step-btn" id="nextBtn" onclick="changeStep(1)">Next →</button>
+    </div>
+
+    <!-- Kidney diagram -->
+    <div class="panel kidney-panel">
+      <div class="panel-title" id="kidneyTitle">Nephron — Collecting Duct (ADH Effect)</div>
+      <div class="kidney-diagram">
+        <div class="tubule-container">
+          <canvas id="nephronCanvas" width="360" height="200" style="border-radius:8px; background:#0a1628;"></canvas>
+        </div>
+        <div class="explanation-box">
+          <div class="explain-card" id="explainCard">
+            <h4 id="explainTitle">What is SIADH?</h4>
+            <div id="explainBody">
+              In SIADH (Syndrome of Inappropriate Antidiuretic Hormone), ADH is secreted <strong>despite low plasma osmolality</strong>. Normally, ADH shuts off when serum osmolality falls — but in SIADH this brake fails.<br><br>
+              The collecting duct stays <span style="color:#22c55e">wide open</span> to water, continuously reabsorbing it. This dilutes the blood → low Na⁺, low serum osmolality. Meanwhile, the kidney concentrates the urine because water keeps leaving the tubule.
+            </div>
+          </div>
+          <div style="margin-top:0.5rem">
+            <div class="panel-title">Aquaporin-2 Channels (collecting duct)</div>
+            <div class="aqp-container" id="aqpContainer"></div>
+            <div style="display:flex; justify-content:space-between; margin-top:0.2rem">
+              <span class="lumen-label">← Tubule Lumen (dilute urine)</span>
+              <span class="interstitium-label">Interstitium (hypertonic) →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="panel charts-panel">
+      <div class="panel-title">Trends Over Time</div>
+      <div class="charts-row">
+        <div>
+          <div style="font-size:0.68rem; color:var(--text-muted); margin-bottom:0.3rem; font-weight:600">SERUM SODIUM (mEq/L)</div>
+          <canvas id="chartNa" height="120"></canvas>
+        </div>
+        <div>
+          <div style="font-size:0.68rem; color:var(--text-muted); margin-bottom:0.3rem; font-weight:600">SERUM OSMOLALITY (mOsm/kg)</div>
+          <canvas id="chartSeOsm" height="120"></canvas>
+        </div>
+        <div>
+          <div style="font-size:0.68rem; color:var(--text-muted); margin-bottom:0.3rem; font-weight:600">URINE OSMOLALITY (mOsm/kg)</div>
+          <canvas id="chartUrOsm" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event log -->
+    <div class="panel timeline-panel">
+      <div class="panel-title">Event Log</div>
+      <div class="event-log" id="eventLog"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== STATE ====================
+const NORMAL = { seNa: 140, seOsm: 290, urOsm: 80, urNa: 20, adh: 15 };
+const SIADH_BASE = { seNa: 118, seOsm: 246, urOsm: 680, urNa: 65, adh: 90 };
+
+let state = { ...SIADH_BASE };
+let history = { na: [], seOsm: [], urOsm: [], labels: [] };
+let currentTreatment = null;
+let simTime = 0; // hours
+let animFrame = null;
+let simInterval = null;
+let currentStep = 0;
+
+// ==================== STEPS ====================
+const steps = [
+  {
+    title: "Normal Physiology",
+    explain: {
+      title: "How ADH Normally Works",
+      body: `ADH (vasopressin) is released from the posterior pituitary when serum osmolality rises above ~290 mOsm/kg or when blood volume falls.<br><br>
+      It binds <strong>V2 receptors</strong> on collecting duct cells → inserts <strong>Aquaporin-2</strong> channels → water flows from the dilute tubule into the hypertonic interstitium → concentrated urine is produced.<br><br>
+      When osmolality normalizes, ADH is suppressed and the collecting duct becomes impermeable again — free water is excreted.`
+    },
+    state: NORMAL,
+    treatment: null
+  },
+  {
+    title: "SIADH Develops",
+    explain: {
+      title: "The Problem: Inappropriate ADH",
+      body: `In Sarah's case, her <strong>small cell lung cancer</strong> secretes ectopic ADH directly — a classic cause of SIADH.<br><br>
+      Despite having a serum Na of only 118 mEq/L and serum osmolality of 246 mOsm/kg, ADH remains high. The <strong>osmostat is overridden</strong>.<br><br>
+      Key diagnostic clues: low serum Na + low serum osm + <span style="color:#fb923c">inappropriately high urine osm</span> + high urine Na + euvolemia.`
+    },
+    state: SIADH_BASE,
+    treatment: null
+  },
+  {
+    title: "Normal Saline Given",
+    explain: {
+      title: "⚠️ The Saline Paradox",
+      body: `A nurse gives 1L of normal saline (308 mOsm/L). You expect Na to rise... but it <strong>falls further</strong>. Why?<br><br>
+      <strong>The math:</strong> Urine osmolality is 700 mOsm/kg. NS has 308 mOsm/L of solute. The kidney excretes those 308 mOsm in only <em>308/700 = 0.44L</em> of urine — but Sarah was given 1L. The remaining <strong>0.56L of free water is retained</strong> → Na dilutes further.<br><br>
+      This is why NS is <span style="color:#ef4444">contraindicated in SIADH</span>!`
+    },
+    state: { seNa: 112, seOsm: 234, urOsm: 710, urNa: 70, adh: 92 },
+    treatment: 'ns'
+  },
+  {
+    title: "Fluid Restriction",
+    explain: {
+      title: "✓ First-Line: Fluid Restriction",
+      body: `By restricting fluid to &lt;800 mL/day, we reduce the amount of free water available. The kidney continues to concentrate urine (ADH still high), but now there is <strong>less total water to retain</strong>.<br><br>
+      Insensible losses (breathing, sweat) remove ~500–700 mL/day. With fluid restriction, the body slowly loses free water → serum Na gradually rises.<br><br>
+      This is slow (days to weeks), so it's best for <em>mild-to-moderate</em>, <em>asymptomatic</em> hyponatremia.`
+    },
+    state: { seNa: 126, seOsm: 262, urOsm: 680, urNa: 60, adh: 88 },
+    treatment: 'restrict'
+  },
+  {
+    title: "Tolvaptan Treatment",
+    explain: {
+      title: "Vaptans: Blocking the ADH Receptor",
+      body: `Tolvaptan is a <strong>V2 receptor antagonist</strong> — it blocks ADH from binding to the collecting duct receptor, preventing Aquaporin-2 insertion.<br><br>
+      With AQP2 channels removed, the collecting duct becomes <strong>impermeable to water</strong> again. The kidney excretes large volumes of dilute urine (aquaresis) without losing electrolytes.<br><br>
+      This directly fixes the cause → urine osmolality falls dramatically → free water is excreted → serum Na rises effectively.`
+    },
+    state: { seNa: 132, seOsm: 274, urOsm: 180, urNa: 35, adh: 90 },
+    treatment: 'tolvaptan'
+  }
+];
+
+// ==================== INIT ====================
+function init() {
+  buildStepDots();
+  buildAQP2Channels();
+  initCharts();
+  loadStep(0);
+  recordHistory();
+  logEvent('Simulator loaded', 'highlight', 'Baseline SIADH state initialized');
+}
+
+// ==================== STEPS ====================
+function buildStepDots() {
+  const container = document.getElementById('stepDots');
+  container.innerHTML = '';
+  steps.forEach((s, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'step-dot' + (i === 0 ? ' active' : '');
+    dot.title = s.title;
+    dot.onclick = () => jumpToStep(i);
+    container.appendChild(dot);
+  });
+}
+
+function jumpToStep(i) {
+  currentStep = i;
+  loadStep(i);
+}
+
+function changeStep(dir) {
+  const newStep = currentStep + dir;
+  if (newStep < 0 || newStep >= steps.length) return;
+  currentStep = newStep;
+  loadStep(currentStep);
+}
+
+function loadStep(i) {
+  const step = steps[i];
+  currentStep = i;
+
+  // Update dots
+  document.querySelectorAll('.step-dot').forEach((d, idx) => {
+    d.className = 'step-dot' + (idx === i ? ' active' : idx < i ? ' done' : '');
+  });
+
+  document.getElementById('stepLabel').textContent = `Step ${i+1} of ${steps.length}: ${step.title}`;
+  document.getElementById('prevBtn').disabled = i === 0;
+  document.getElementById('nextBtn').disabled = i === steps.length - 1;
+
+  // Set state
+  animateToState(step.state);
+  currentTreatment = step.treatment;
+
+  // Update explanation
+  document.getElementById('explainTitle').textContent = step.explain.title;
+  document.getElementById('explainBody').innerHTML = step.explain.body;
+
+  // Highlight active treatment button
+  document.querySelectorAll('.treatment-btn').forEach(b => b.classList.remove('active'));
+  if (step.treatment) {
+    const btnMap = { ns: 'btnNS', restrict: 'btnRestrict', hts: 'btnHTS', furo: 'btnFuro', tolvaptan: 'btnTolvaptan', none: 'btnNone' };
+    const btn = document.getElementById(btnMap[step.treatment]);
+    if (btn) btn.classList.add('active');
+  }
+
+  updateAQP2(step.state, step.treatment);
+  recordHistory(step.title);
+  drawNephron(step.state, step.treatment);
+
+  // Alert
+  if (step.treatment === 'ns') {
+    showAlert('Normal saline is worsening hyponatremia! The urine osmolality exceeds the saline osmolality — net free water retention occurs.');
+  } else {
+    hideAlert();
+  }
+
+  logEvent(`T+${simTime}h`, 'highlight', `Step: ${step.title}`);
+  simTime += 6;
+}
+
+// ==================== TREATMENT BUTTONS ====================
+function applyTreatment(type) {
+  currentTreatment = type;
+
+  const treatmentData = {
+    ns: {
+      state: { seNa: 113, seOsm: 236, urOsm: 700, urNa: 68, adh: 91 },
+      explain: { title: '⚠️ Normal Saline is Making Things Worse!', body: 'NS osmolality (308) < Urine osmolality (~700). For every liter of NS given, the kidney excretes the Na+Cl in less than half that volume of urine, retaining the rest as free water. Serum Na falls further. This is the NS paradox in SIADH.' }
+    },
+    restrict: {
+      state: { seNa: 124, seOsm: 258, urOsm: 650, urNa: 55, adh: 88 },
+      explain: { title: '✓ Fluid Restriction Working', body: 'With &lt;800 mL/day intake, insensible losses (~600 mL/day) now exceed intake. The body is in net negative free water balance. Despite ADH still being elevated and urine remaining concentrated, serum Na is slowly rising as free water is gradually eliminated.' }
+    },
+    hts: {
+      state: { seNa: 130, seOsm: 270, urOsm: 680, urNa: 62, adh: 87 },
+      explain: { title: '3% Hypertonic Saline (1026 mOsm/L)', body: 'HTS has a very high osmolality (1026 mOsm/L), far exceeding urine osmolality. Even though ADH is still elevated and the kidney still concentrates urine, the massive solute load raises serum Na directly. Used for symptomatic hyponatremia (seizures, obtundation). Careful: correct too fast → osmotic demyelination syndrome (ODS).' }
+    },
+    furo: {
+      state: { seNa: 121, seOsm: 252, urOsm: 280, urNa: 70, adh: 88 },
+      explain: { title: 'Furosemide + Salt Supplementation', body: 'Furosemide blocks the NKCC2 co-transporter in the thick ascending limb, preventing the kidney from building the medullary gradient needed for concentration. This breaks the ability of ADH to produce concentrated urine — urine osmolality falls toward ~300. Often combined with oral salt tablets to replace urinary Na losses.' }
+    },
+    tolvaptan: {
+      state: { seNa: 133, seOsm: 276, urOsm: 160, urNa: 30, adh: 92 },
+      explain: { title: 'Tolvaptan — V2 Receptor Antagonist', body: 'Tolvaptan blocks the V2 receptor on the collecting duct. Aquaporin-2 channels are NOT inserted. The collecting duct becomes impermeable to water — free water passes into the urine (aquaresis). Urine becomes very dilute. Serum Na rises. Note: ADH level remains HIGH (the tumor still secretes it), but the receptor is blocked so ADH cannot act.' }
+    },
+    none: {
+      state: { seNa: 114, seOsm: 238, urOsm: 690, urNa: 66, adh: 91 },
+      explain: { title: 'Untreated SIADH Progressing', body: 'Without treatment, the ectopic ADH continues to drive free water retention. Serum Na continues to fall. At Na &lt;120, patients develop severe neurological symptoms. At Na &lt;110-115, seizures and coma can occur. Cerebral edema develops as water moves into brain cells.' }
+    }
+  };
+
+  const td = treatmentData[type];
+  if (!td) return;
+
+  animateToState(td.state);
+  document.getElementById('explainTitle').textContent = td.explain.title;
+  document.getElementById('explainBody').innerHTML = td.explain.body;
+
+  document.querySelectorAll('.treatment-btn').forEach(b => b.classList.remove('active'));
+  const btnMap = { ns: 'btnNS', restrict: 'btnRestrict', hts: 'btnHTS', furo: 'btnFuro', tolvaptan: 'btnTolvaptan', none: 'btnNone' };
+  const btn = document.getElementById(btnMap[type]);
+  if (btn) btn.classList.add(type === 'ns' || type === 'none' ? 'danger active' : 'active');
+
+  updateAQP2(td.state, type);
+  drawNephron(td.state, type);
+  recordHistory(`+ ${type.toUpperCase()}`);
+
+  if (type === 'ns') {
+    showAlert('Normal saline is worsening hyponatremia! The urine osmolality exceeds the saline osmolality — net free water retention occurs.');
+    logEvent(`T+${simTime}h`, 'warn', `Normal saline given → Na fell to ${td.state.seNa} mEq/L`);
+    setTimeout(() => showQuiz('ns'), 1500);
+  } else if (type === 'restrict') {
+    hideAlert();
+    logEvent(`T+${simTime}h`, 'good', `Fluid restriction → Na rising to ${td.state.seNa} mEq/L`);
+  } else if (type === 'hts') {
+    hideAlert();
+    logEvent(`T+${simTime}h`, 'good', `3% HTS → Na ${td.state.seNa} mEq/L — monitor closely for ODS`);
+  } else if (type === 'tolvaptan') {
+    hideAlert();
+    logEvent(`T+${simTime}h`, 'good', `Tolvaptan → urine osm fell to ${td.state.urOsm}, Na rising`);
+  } else if (type === 'none') {
+    showAlert('Hyponatremia is worsening! Patient at risk for cerebral edema and seizures.');
+    logEvent(`T+${simTime}h`, 'warn', `No treatment — Na fell to ${td.state.seNa} — clinical deterioration`);
+  } else {
+    hideAlert();
+    logEvent(`T+${simTime}h`, 'highlight', `Furosemide given — urine diluting to ${td.state.urOsm} mOsm/kg`);
+  }
+
+  simTime += 6;
+}
+
+// ==================== ANIMATE STATE ====================
+function animateToState(target) {
+  const keys = Object.keys(target);
+  const start = { ...state };
+  const startTime = performance.now();
+  const duration = 800;
+
+  function tick(now) {
+    const t = Math.min((now - startTime) / duration, 1);
+    const ease = t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+
+    keys.forEach(k => {
+      state[k] = start[k] + (target[k] - start[k]) * ease;
+    });
+
+    updateDisplay();
+    if (t < 1) requestAnimationFrame(tick);
+    else { state = { ...target }; updateDisplay(); }
+  }
+  requestAnimationFrame(tick);
+}
+
+// ==================== DISPLAY UPDATE ====================
+function updateDisplay() {
+  const na = Math.round(state.seNa);
+  const seOsm = Math.round(state.seOsm);
+  const urOsm = Math.round(state.urOsm);
+  const urNa = Math.round(state.urNa);
+  const adh = Math.round(state.adh);
+
+  // Na
+  setLab('valSeNa', na, na < 135 ? 'low' : na > 145 ? 'high' : 'ok', na < 135 ? '↓' : na > 145 ? '↑' : '→', 'arrSeNa');
+  setLab('valSeOsm', seOsm, seOsm < 280 ? 'low' : seOsm > 295 ? 'high' : 'ok', seOsm < 280 ? '↓' : seOsm > 295 ? '↑' : '→', 'arrSeOsm');
+  setLab('valUrOsm', urOsm, urOsm > 300 ? 'high' : urOsm < 100 ? 'low' : 'ok', urOsm > 300 ? '↑' : urOsm < 100 ? '↓' : '→', 'arrUrOsm');
+  setLab('valUrNa', urNa, urNa > 40 ? 'high' : urNa < 20 ? 'low' : 'ok', urNa > 40 ? '↑' : '→', 'arrUrNa');
+
+  // ADH fill
+  const adhPct = Math.min(100, (adh / 100) * 100);
+  const adhEl = document.getElementById('adhFill');
+  adhEl.style.width = adhPct + '%';
+  if (adh > 70) adhEl.style.background = 'linear-gradient(90deg, #7c3aed, #ec4899)';
+  else if (adh > 30) adhEl.style.background = 'linear-gradient(90deg, #1d4ed8, #7c3aed)';
+  else adhEl.style.background = 'linear-gradient(90deg, #15803d, #1d4ed8)';
+
+  // Osm bars
+  const seOsmPct = Math.min(100, (seOsm / 400) * 100);
+  const urOsmPct = Math.min(100, (urOsm / 1000) * 100);
+  document.getElementById('osmSeBar').style.width = seOsmPct + '%';
+  document.getElementById('osmUrBar').style.width = urOsmPct + '%';
+  document.getElementById('osmSeVal').textContent = seOsm;
+  document.getElementById('osmUrVal').textContent = urOsm;
+  document.getElementById('osmSeVal').style.color = seOsm < 280 ? '#60a5fa' : seOsm > 295 ? '#fb923c' : '#4ade80';
+  document.getElementById('osmUrVal').style.color = urOsm > 300 ? '#fb923c' : '#4ade80';
+
+  // Charts
+  drawCharts();
+}
+
+function setLab(valId, val, cls, arrow, arrId) {
+  const el = document.getElementById(valId);
+  el.textContent = typeof val === 'number' ? val : val;
+  el.className = 'lab-val ' + cls;
+  if (arrId) document.getElementById(arrId).textContent = arrow;
+}
+
+// ==================== AQP2 CHANNELS ====================
+function buildAQP2Channels() {
+  const container = document.getElementById('aqpContainer');
+  container.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'tubule-cell';
+    cell.id = 'aqpCell' + i;
+    const ch = document.createElement('div');
+    ch.className = 'aqp-channel open';
+    ch.id = 'aqpCh' + i;
+    cell.appendChild(ch);
+    container.appendChild(cell);
+  }
+}
+
+function updateAQP2(s, treatment) {
+  const adhLevel = s.adh;
+  const blocked = treatment === 'tolvaptan';
+  const numOpen = blocked ? 0 : Math.round((adhLevel / 100) * 6);
+
+  for (let i = 0; i < 6; i++) {
+    const ch = document.getElementById('aqpCh' + i);
+    const cell = document.getElementById('aqpCell' + i);
+    if (i < numOpen) {
+      ch.className = 'aqp-channel open';
+      // add water drop animation
+      const existing = cell.querySelector('.water-drop');
+      if (!existing) {
+        const drop = document.createElement('div');
+        drop.className = 'water-drop';
+        drop.textContent = '💧';
+        drop.style.animationDelay = (i * 0.25) + 's';
+        cell.appendChild(drop);
+      }
+    } else {
+      ch.className = 'aqp-channel closed';
+      const drop = cell.querySelector('.water-drop');
+      if (drop) drop.remove();
+    }
+  }
+}
+
+// ==================== NEPHRON CANVAS ====================
+function drawNephron(s, treatment) {
+  const canvas = document.getElementById('nephronCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const adhLevel = s ? s.adh : state.adh;
+  const urOsm = s ? s.urOsm : state.urOsm;
+  const blocked = treatment === 'tolvaptan';
+
+  // Background gradient — interstitium
+  const osmGrad = urOsm / 800;
+  const bg = ctx.createLinearGradient(0, 0, W, 0);
+  bg.addColorStop(0, '#0a1628');
+  bg.addColorStop(1, `rgba(120, 60, 10, ${Math.min(0.5, osmGrad * 0.5)})`);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Label: interstitium
+  ctx.fillStyle = 'rgba(148,163,184,0.5)';
+  ctx.font = '10px system-ui';
+  ctx.fillText('INTERSTITIUM (hypertonic)', 10, 15);
+
+  // Draw collecting duct (tube)
+  const tubeX = 60, tubeW = 80, tubeY = 30, tubeH = 140;
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+
+  // Tube walls
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(tubeX, tubeY, tubeW, tubeH);
+  ctx.strokeRect(tubeX, tubeY, tubeW, tubeH);
+
+  // Label
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 10px system-ui';
+  ctx.fillText('Collecting', tubeX + 8, tubeY + 18);
+  ctx.fillText('Duct', tubeX + 20, tubeY + 30);
+
+  // Lumen fluid — color based on concentration
+  const lumenConc = blocked ? 0.1 : 1 - (urOsm / 900);
+  ctx.fillStyle = `rgba(59, 130, 246, ${Math.max(0.05, lumenConc * 0.4)})`;
+  ctx.fillRect(tubeX + 2, tubeY + 40, tubeW - 4, tubeH - 42);
+
+  // AQP2 channels on right wall
+  const numChannels = blocked ? 0 : Math.round((adhLevel / 100) * 5);
+  const channelPositions = [50, 70, 90, 110, 130];
+
+  channelPositions.forEach((yPos, i) => {
+    const isOpen = i < numChannels;
+    const chX = tubeX + tubeW;
+    ctx.fillStyle = isOpen ? '#22c55e' : '#334155';
+    ctx.fillRect(chX, yPos, 12, 8);
+    if (isOpen) {
+      // Water flow arrow
+      ctx.strokeStyle = 'rgba(34, 197, 94, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(chX + 12, yPos + 4);
+      ctx.lineTo(chX + 30, yPos + 4);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.9)';
+      ctx.beginPath();
+      ctx.moveTo(chX + 28, yPos + 1);
+      ctx.lineTo(chX + 33, yPos + 4);
+      ctx.lineTo(chX + 28, yPos + 7);
+      ctx.fill();
+      // H2O label
+      ctx.fillStyle = '#4ade80';
+      ctx.font = '9px system-ui';
+      ctx.fillText('H₂O', chX + 35, yPos + 7);
+    }
+  });
+
+  // Vasopressin / ADH signal
+  const pADH = document.createElement('canvas'); // dummy — draw inline
+  ctx.fillStyle = blocked ? '#7f1d1d' : '#7c3aed';
+  ctx.font = 'bold 11px system-ui';
+  if (!blocked) {
+    ctx.fillText('ADH', tubeX - 45, 70);
+    ctx.fillText('↓', tubeX - 35, 85);
+    ctx.fillText('V2-R', tubeX - 50, 100);
+    ctx.fillText('↓', tubeX - 35, 115);
+    ctx.fillText('AQP2↑', tubeX - 52, 130);
+    // Arrow to channel
+    ctx.strokeStyle = '#7c3aed';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(tubeX - 10, 100);
+    ctx.lineTo(tubeX, 100);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else {
+    ctx.fillStyle = '#ef4444';
+    ctx.fillText('ADH', tubeX - 45, 70);
+    ctx.fillText('↓', tubeX - 35, 85);
+    ctx.fillText('V2-R', tubeX - 50, 100);
+    ctx.fillStyle = '#991b1b';
+    ctx.font = 'bold 14px system-ui';
+    ctx.fillText('✕', tubeX - 30, 105);
+    ctx.fillStyle = '#ef4444';
+    ctx.font = '10px system-ui';
+    ctx.fillText('BLOCKED', tubeX - 58, 120);
+    ctx.fillText('by Tolvaptan', tubeX - 65, 132);
+  }
+
+  // Flow direction labels
+  ctx.fillStyle = '#64748b';
+  ctx.font = '9px system-ui';
+  ctx.fillText('↓ Filtrate flow', tubeX + 10, tubeY + 50);
+
+  // Urine label at bottom
+  const urColor = urOsm > 400 ? '#fb923c' : urOsm > 200 ? '#facc15' : '#60a5fa';
+  ctx.fillStyle = urColor;
+  ctx.font = 'bold 10px system-ui';
+  ctx.fillText(`Urine: ${Math.round(urOsm)} mOsm/kg`, tubeX - 5, tubeY + tubeH + 18);
+
+  // AQP2 legend
+  const lx = 230;
+  ctx.fillStyle = '#22c55e';
+  ctx.fillRect(lx, 50, 10, 10);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '9px system-ui';
+  ctx.fillText('AQP2 open (water enters)', lx + 14, 59);
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(lx, 68, 10, 10);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('AQP2 closed', lx + 14, 77);
+
+  // Serum box
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(lx, 95, 115, 55, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#93c5fd';
+  ctx.font = 'bold 10px system-ui';
+  ctx.fillText('Blood (interstitium)', lx + 6, 111);
+  const sNa = s ? Math.round(s.seNa) : Math.round(state.seNa);
+  const sOsm = s ? Math.round(s.seOsm) : Math.round(state.seOsm);
+  const naColor = sNa < 135 ? '#60a5fa' : '#4ade80';
+  ctx.fillStyle = naColor;
+  ctx.font = '11px monospace';
+  ctx.fillText(`Na⁺: ${sNa} mEq/L`, lx + 8, 126);
+  ctx.fillStyle = sOsm < 280 ? '#60a5fa' : '#4ade80';
+  ctx.fillText(`Osm: ${sOsm} mOsm`, lx + 8, 140);
+}
+
+// ==================== CHARTS ====================
+let chartData = {
+  na: [118],
+  seOsm: [246],
+  urOsm: [680],
+  labels: ['0h']
+};
+
+function recordHistory(label) {
+  simTime += 0;
+  chartData.na.push(Math.round(state.seNa));
+  chartData.seOsm.push(Math.round(state.seOsm));
+  chartData.urOsm.push(Math.round(state.urOsm));
+  chartData.labels.push(label || `${simTime}h`);
+  // Keep last 12 points
+  if (chartData.na.length > 12) {
+    ['na','seOsm','urOsm','labels'].forEach(k => chartData[k].shift());
+  }
+  drawCharts();
+}
+
+const chartColors = {
+  na: { line: '#60a5fa', fill: 'rgba(96,165,250,0.15)', normal: [135, 145] },
+  seOsm: { line: '#a78bfa', fill: 'rgba(167,139,250,0.15)', normal: [280, 295] },
+  urOsm: { line: '#fb923c', fill: 'rgba(251,146,60,0.15)', normal: [50, 300] }
+};
+
+function drawCharts() {
+  drawChart('chartNa', chartData.na, chartColors.na, 90, 145);
+  drawChart('chartSeOsm', chartData.seOsm, chartColors.seOsm, 220, 310);
+  drawChart('chartUrOsm', chartData.urOsm, chartColors.urOsm, 0, 900);
+}
+
+function drawChart(id, data, colors, yMin, yMax) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 200;
+  const H = canvas.height || 120;
+  canvas.width = W;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { top: 8, right: 8, bottom: 20, left: 32 };
+  const gW = W - pad.left - pad.right;
+  const gH = H - pad.top - pad.bottom;
+
+  // Background
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, W, H);
+
+  // Normal range band
+  const [nLo, nHi] = colors.normal;
+  const ny1 = pad.top + gH - ((nHi - yMin) / (yMax - yMin)) * gH;
+  const ny2 = pad.top + gH - ((nLo - yMin) / (yMax - yMin)) * gH;
+  ctx.fillStyle = 'rgba(34,197,94,0.06)';
+  ctx.fillRect(pad.left, ny1, gW, ny2 - ny1);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(71,85,105,0.4)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (gH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + gW, y); ctx.stroke();
+    const val = Math.round(yMax - (i / 4) * (yMax - yMin));
+    ctx.fillStyle = '#64748b';
+    ctx.font = '8px system-ui';
+    ctx.textAlign = 'right';
+    ctx.fillText(val, pad.left - 2, y + 3);
+  }
+  ctx.textAlign = 'left';
+
+  if (data.length < 2) return;
+
+  // Line
+  const pts = data.map((v, i) => ({
+    x: pad.left + (i / (data.length - 1)) * gW,
+    y: pad.top + gH - ((Math.min(yMax, Math.max(yMin, v)) - yMin) / (yMax - yMin)) * gH
+  }));
+
+  // Fill
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pad.top + gH);
+  pts.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length-1].x, pad.top + gH);
+  ctx.closePath();
+  ctx.fillStyle = colors.fill;
+  ctx.fill();
+
+  // Stroke
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  pts.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.strokeStyle = colors.line;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Dots
+  pts.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, i === pts.length - 1 ? 4 : 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = i === pts.length - 1 ? colors.line : colors.fill;
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Current value label
+  const last = data[data.length - 1];
+  const lastPt = pts[pts.length - 1];
+  ctx.fillStyle = colors.line;
+  ctx.font = 'bold 10px system-ui';
+  ctx.fillText(last, Math.max(pad.left, lastPt.x - 12), Math.max(pad.top + 10, lastPt.y - 5));
+}
+
+// ==================== EVENT LOG ====================
+function logEvent(time, cls, text) {
+  const log = document.getElementById('eventLog');
+  const item = document.createElement('div');
+  item.className = 'event-item';
+  item.innerHTML = `<span class="event-time">${time}</span><span class="event-text"><span class="${cls}">${text}</span></span>`;
+  log.appendChild(item);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ==================== ALERTS ====================
+function showAlert(msg) {
+  const b = document.getElementById('alertBanner');
+  document.getElementById('alertText').textContent = msg;
+  b.classList.add('show');
+}
+function hideAlert() {
+  document.getElementById('alertBanner').classList.remove('show');
+}
+
+// ==================== QUIZ ====================
+const quizzes = {
+  ns: {
+    q: 'Why does normal saline (308 mOsm/L) worsen hyponatremia in SIADH when this patient has a urine osmolality of 700 mOsm/kg?',
+    opts: [
+      { text: 'The sodium in NS suppresses ADH release', correct: false },
+      { text: 'The kidney excretes the NS solute in less volume than was given, retaining net free water', correct: true },
+      { text: 'NS activates the renin-angiotensin system, causing water retention', correct: false },
+      { text: 'NS decreases urine sodium, trapping water in the tubule', correct: false }
+    ],
+    explain: 'Correct! NS contains 308 mOsm/L. With urine osm of 700, the kidney needs only 308/700 = 0.44L to excrete those solutes. But 1L was given — so 0.56L of free water is retained. Serum Na falls further. This is the electrolyte-free water concept.'
+  }
+};
+
+function showQuiz(type) {
+  const quiz = quizzes[type];
+  if (!quiz) return;
+  const overlay = document.getElementById('quizOverlay');
+  document.getElementById('quizQ').textContent = quiz.q;
+  const optsEl = document.getElementById('quizOpts');
+  optsEl.innerHTML = '';
+  quiz.opts.forEach((o, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'quiz-opt';
+    btn.textContent = `${String.fromCharCode(65+i)}. ${o.text}`;
+    btn.onclick = () => answerQuiz(o.correct, quiz.explain, optsEl, btn);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('quizExplain').style.display = 'none';
+  document.getElementById('quizClose').style.display = 'none';
+  overlay.classList.add('show');
+}
+
+function answerQuiz(correct, explain, optsEl, btn) {
+  optsEl.querySelectorAll('.quiz-opt').forEach(b => {
+    b.style.pointerEvents = 'none';
+    b.style.opacity = '0.6';
+  });
+  btn.style.opacity = '1';
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) {
+    optsEl.querySelectorAll('.quiz-opt').forEach(b => {
+      if (b.textContent.includes('excretes the NS solute')) b.classList.add('correct');
+    });
+  }
+  const exp = document.getElementById('quizExplain');
+  exp.textContent = explain;
+  exp.style.display = 'block';
+  document.getElementById('quizClose').style.display = 'block';
+}
+
+function closeQuiz() {
+  document.getElementById('quizOverlay').classList.remove('show');
+}
+
+// ==================== RESET ====================
+function resetSim() {
+  state = { ...SIADH_BASE };
+  simTime = 0;
+  currentTreatment = null;
+  currentStep = 0;
+  chartData = { na: [118], seOsm: [246], urOsm: [680], labels: ['Baseline'] };
+  document.querySelectorAll('.treatment-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('eventLog').innerHTML = '';
+  hideAlert();
+  updateDisplay();
+  updateAQP2(SIADH_BASE, null);
+  drawNephron(SIADH_BASE, null);
+  buildStepDots();
+  loadStep(0);
+  logEvent('T+0h', 'highlight', 'Simulator reset — SIADH baseline restored');
+}
+
+// ==================== RESIZE CHARTS ====================
+function resizeCharts() { drawCharts(); }
+window.addEventListener('resize', () => setTimeout(resizeCharts, 100));
+
+// ==================== BOOT ====================
+window.onload = () => {
+  init();
+  drawNephron(SIADH_BASE, null);
+};
+</script>
+</body>
+</html>
